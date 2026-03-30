@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>就労B型 トークスクリプト</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1a1a;
+    --muted: #888880;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --tag-bg: #1a1a1a;
+    --tag-text: #f5f4f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--text);
+    color: #fff;
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #888;
+    padding: 0 20px 16px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-item {
+    display: block;
+    padding: 9px 20px;
+    color: #ccc;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 400;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .sidebar-item:hover, .sidebar-item.active {
+    color: #fff;
+    background: rgba(255,255,255,0.07);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar-item .sec-label {
+    display: block;
+    font-size: 10px;
+    color: #555;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1px;
+  }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    padding: 40px 48px;
+    max-width: 860px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    scroll-margin-top: 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: #fafaf8;
+  }
+
+  .section-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .section-body {
+    padding: 20px 24px;
+  }
+
+  /* SCRIPT BOX */
+  .script-box {
+    background: #fafaf8;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 2;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+  }
+
+  .script-box.sub {
+    border-left-color: #a0aec0;
+    background: #f9f9f9;
+  }
+
+  /* BRANCH BLOCK */
+  .branch-block {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .branch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    gap: 8px;
+  }
+
+  .branch-header.yes  { background: var(--success-light); color: var(--success); }
+  .branch-header.no   { background: var(--danger-light);  color: var(--danger); }
+  .branch-header.info { background: var(--accent-light);  color: var(--accent); }
+  .branch-header.warn { background: var(--warning-light); color: var(--warning); }
+  .branch-header.neutral { background: #f5f4f0; color: #555; }
+
+  .branch-arrow { font-size: 11px; opacity: 0.7; }
+
+  .branch-body {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .branch-script {
+    background: #fafaf8;
+    border-radius: 5px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+  }
+
+  /* JUMP BUTTON */
+  .jump-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .jump-btn.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .jump-btn.primary:hover { background: #1d4ed8; }
+
+  .jump-btn.danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .jump-btn.danger:hover { background: #b91c1c; }
+
+  .jump-btn.success {
+    background: var(--success);
+    color: #fff;
+  }
+  .jump-btn.success:hover { background: #15803d; }
+
+  .jump-btn.neutral {
+    background: #e5e5e0;
+    color: #333;
+  }
+  .jump-btn.neutral:hover { background: #d0d0c8; }
+
+  .jump-btn::after {
+    content: '→';
+    font-size: 13px;
+  }
+
+  .jump-btn.danger::after { content: '×'; }
+
+  /* END TAG */
+  .end-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .pattern-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    background: var(--accent-light);
+    border-radius: 5px;
+    color: var(--accent);
+  }
+
+  /* MEMO NOTE */
+  .memo {
+    font-size: 12px;
+    color: var(--muted);
+    background: #f5f4f0;
+    border-radius: 5px;
+    padding: 7px 10px;
+    margin-top: 8px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+  }
+
+  .progress-step {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .progress-step:hover { background: var(--accent); }
+
+  /* NESTED BRANCH */
+  .nested-branch {
+    margin-left: 16px;
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+    margin-top: 10px;
+  }
+
+  .sub-branch-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cut-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid #fca5a5;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-title">トークスクリプト</div>
+    <a class="sidebar-item" onclick="jumpTo('opening')">
+      <span class="sec-label">OPEN</span>オープニング
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec0')">
+      <span class="sec-label">SEC 0</span>問い合わせ確認
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec1')">
+      <span class="sec-label">SEC 1</span>就労B型の説明
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec2')">
+      <span class="sec-label">SEC 2</span>利用要件の確認
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec3')">
+      <span class="sec-label">SEC 3</span>居住エリアの確認
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec4')">
+      <span class="sec-label">SEC 4</span>細かい住所
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec5')">
+      <span class="sec-label">SEC 5</span>住民票住所
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('sec6')">
+      <span class="sec-label">SEC 6</span>生年月日
+    </a>
+    <a class="sidebar-item" onclick="jumpTo('closing')">
+      <span class="sec-label">END</span>クロージング
+    </a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-title">就労継続支援B型 トークスクリプト</div>
+    <div class="page-sub">分岐ボタンをクリックすると該当セクションにジャンプします</div>
+
+    <!-- Progress -->
+    <div class="progress-bar">
+      <div class="progress-step" title="オープニング" onclick="jumpTo('opening')"></div>
+      <div class="progress-step" title="SEC0" onclick="jumpTo('sec0')"></div>
+      <div class="progress-step" title="SEC1" onclick="jumpTo('sec1')"></div>
+      <div class="progress-step" title="SEC2" onclick="jumpTo('sec2')"></div>
+      <div class="progress-step" title="SEC3" onclick="jumpTo('sec3')"></div>
+      <div class="progress-step" title="SEC4" onclick="jumpTo('sec4')"></div>
+      <div class="progress-step" title="SEC5" onclick="jumpTo('sec5')"></div>
+      <div class="progress-step" title="SEC6" onclick="jumpTo('sec6')"></div>
+      <div class="progress-step" title="クロージング" onclick="jumpTo('closing')"></div>
+    </div>
+
+    <!-- ========== OPENING ========== -->
+    <div class="section-card" id="opening">
+      <div class="section-header">
+        <span class="section-badge">OPEN</span>
+        <span class="section-title">オープニング</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「突然のお電話失礼いたします。〇〇様のお電話でよろしいでしょうか？」</div>
+        <div class="label-row">↓ 本人確認が取れたら</div>
+        <div class="script-box">「初めまして。私、就労継続支援B型事業所の△△と申します。今回お問い合わせいただきありがとうございます。少々お時間よろしいでしょうか？」</div>
+        <button class="jump-btn primary" onclick="jumpTo('sec0')">セクション０へ</button>
+      </div>
+    </div>
+
+    <!-- ========== SEC 0 ========== -->
+    <div class="section-card" id="sec0">
+      <div class="section-header">
+        <span class="section-badge">SEC 0</span>
+        <span class="section-title">問い合わせ内容の復唱・確認</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「今回は就労継続支援B型のご利用についてのお問い合わせ、ということでよろしいでしょうか？」</div>
+        <div class="branch-block">
+          <div class="branch-header yes">✔ YES / 合っている（大阪府内）</div>
+          <div class="branch-body">
+            <button class="jump-btn primary" onclick="jumpTo('sec1')">セクション１へ</button>
+          </div>
+        </div>
+        <div class="branch-block">
+          <div class="branch-header warn">△ YES / 合っている（大阪府外）→ 通所可否を確認</div>
+          <div class="branch-body">
+            <div class="branch-script">「ありがとうございます。一点確認なのですが、弊社のサービスは基本的に在宅でのお仕事になりますが、月に1回だけ大阪市内の事業所にご来所いただく必要がございます。その点はご都合いかがでしょうか？」</div>
+            <div class="nested-branch">
+              <div class="sub-branch-header">→ 問題ない・来所できる</div>
+              <button class="jump-btn primary" onclick="jumpTo('sec1')">セクション１へ</button>
+            </div>
+            <div class="nested-branch" style="margin-top:8px;">
+              <div class="sub-branch-header">→ 難しい・厳しい</div>
+              <div class="branch-script">「そうですか。月1回の来所が難しい場合は、こちらから訪問対応も可能ですので、一度ご相談させていただけますか？」</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                <button class="jump-btn primary" onclick="jumpTo('sec1')">訪問で合意 → セクション１へ</button>
+                <span class="end-tag">✕ 折り合わない場合は切電</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SEC 1 ========== -->
+    <div class="section-card" id="sec1">
+      <div class="section-header">
+        <span class="section-badge">SEC 1</span>
+        <span class="section-title">就労B型の説明 ＋ 興味・ニーズの確認</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「就労継続支援B型というサービスについては、もともとご存知でしたか？」</div>
+        <hr class="divider">
+
+        <!-- Pattern A -->
+        <div class="pattern-title">📘 パターンA：就労B型を知らない・よくわからない方向け</div>
+        <div class="script-box">「就労継続支援B型というのは、障害や体調に不安を抱えながらも"少しでも働きたい"という方を支援するための福祉制度です。一般就労ほどのプレッシャーはなく、ご自身のペースで無理なくお仕事いただける仕組みになっています。国が定めた制度ですので、利用者負担も基本的にはほとんどかかりません。
+
+その中で弊社の事業所の特徴を申し上げると、
+①工賃が月3万円を目標にしており、B型の中でもかなり高い水準です。
+②完全在宅で、ご自宅からお仕事いただけます。
+③仕事内容はAIを活用したデータ作業やSNS運用サポートなど、今の時代に合った内容です。
+
+こういったお話、いかがでしょうか？」</div>
+
+        <!-- Pattern B -->
+        <div class="pattern-title" style="margin-top:16px;">📗 パターンB：就労B型をある程度知っている方向け</div>
+        <div class="script-box">「ありがとうございます。それでは弊社の事業所の特徴だけ簡単にお伝えしますと、
+①工賃月3万円を目標にしていて、B型の中では高水準です。
+②完全在宅でのお仕事です。
+③AIやSNS関連の仕事が中心になっています。
+
+こういった内容、ご興味はありますか？」</div>
+
+        <hr class="divider">
+
+        <!-- Branches -->
+        <div class="branch-block">
+          <div class="branch-header yes">✔ 興味あり・前向き</div>
+          <div class="branch-body">
+            <button class="jump-btn primary" onclick="jumpTo('sec2')">セクション２へ</button>
+          </div>
+        </div>
+
+        <div class="branch-block">
+          <div class="branch-header warn">△ 興味なし・ピンとこない → 潜在ニーズを掘り下げる</div>
+          <div class="branch-body">
+            <div class="branch-script">「そうですか。ちなみに、今回お問い合わせいただいたのはどんなきっかけでしたか？何かお困りのことや、こうなりたいというご希望があって調べてみた、ということでしょうか？」</div>
+            <div class="nested-branch">
+              <div class="sub-branch-header">→ ニーズが出てきた場合</div>
+              <div class="branch-script">「なるほど、そういった背景があったんですね。だとすると、うちのサービスが少しお役に立てるかもしれません。もう少しだけお話しさせていただいてもよいでしょうか？」</div>
+              <button class="jump-btn primary" onclick="jumpTo('sec2')">セクション２へ</button>
+            </div>
+            <div class="nested-branch" style="margin-top:10px;">
+              <div class="sub-branch-header">→ 明確にニーズなし・間違い電話など</div>
+              <div class="branch-script">「かしこまりました。もし今後またご興味が出てきた際にはいつでもご連絡ください。本日はありがとうございました。」</div>
+              <span class="end-tag">✕ 切電</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SEC 2 ========== -->
+    <div class="section-card" id="sec2">
+      <div class="section-header">
+        <span class="section-badge">SEC 2</span>
+        <span class="section-title">利用要件の確認（福祉サービス利用状況から入る）</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「ありがとうございます。少し確認させていただきたいのですが、現在、障害福祉のサービスは何か利用されていますか？例えばヘルパーさんや、他の就労系のサービス、相談支援員さんなど何でも構いません。」</div>
+
+        <!-- あり -->
+        <div class="branch-block">
+          <div class="branch-header yes">✔ 福祉サービス利用あり → 受給者証の種類を確認</div>
+          <div class="branch-body">
+            <div class="branch-script">「そうなんですね。ありがとうございます。ちなみに今お使いのサービスは何になりますでしょうか？」</div>
+
+            <div class="nested-branch">
+              <div class="sub-branch-header">→ 就労継続支援B型の場合</div>
+              <div class="branch-script">「ありがとうございます。でしたら受給者証はすでにお持ちですので、手続き面の確認はほぼ不要ですね。スムーズにご利用いただけると思います。
+
+ちなみに、相談支援員さんはついていらっしゃいますか？」</div>
+              <div class="memo">💾 回答をメモ</div>
+              <button class="jump-btn primary" style="margin-top:10px;" onclick="jumpTo('sec3')">セクション３へ</button>
+            </div>
+
+            <div class="nested-branch" style="margin-top:12px;">
+              <div class="sub-branch-header">→ 就労B以外のサービスの場合（ヘルパー・就労A・生活介護など）</div>
+              <div class="branch-script">「ありがとうございます。改めて就労B型用の受給者証を取得していただく必要があるかもしれないですね。担当の施設から、具体的なサポートについてご連絡を入れさせていただきますね。
+
+ちなみに、担当の相談支援員さんはついていらっしゃいますか？」</div>
+
+              <div class="nested-branch">
+                <div class="sub-branch-header">→ 相談支援員あり</div>
+                <div class="branch-script">「でしたら、担当の相談員さんと連携しながら受給者証の変更・追加手続きを進めることもできますので、スムーズに動けると思います。」</div>
+                <button class="jump-btn primary" onclick="jumpTo('sec3')">セクション３へ</button>
+              </div>
+
+              <div class="nested-branch" style="margin-top:8px;">
+                <div class="sub-branch-header">→ 相談支援員なし</div>
+                <div class="branch-script">「かしこまりました。手続きの進め方はこちらからご案内できますのでご安心ください。」</div>
+                <button class="jump-btn primary" onclick="jumpTo('sec3')">セクション３へ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- なし / 不明 -->
+        <div class="branch-block">
+          <div class="branch-header no">✖ 福祉サービス利用なし・または不明 → 要件の詳細確認</div>
+          <div class="branch-body">
+            <div class="branch-script">「そうですか。では少し確認させてください。就労継続支援B型をご利用いただくには、市区町村に申請して障害福祉サービスの受給者証を取得していただく必要があります。これは障害者手帳とは別のもので、ご自身の障害や体調の状態をお住まいの市区町村に申請・認定してもらうことで発行されます。
+
+障害者手帳をお持ちだったり、精神科や心療内科に通院されていたりという状況はございますか？」</div>
+
+            <div class="nested-branch">
+              <div class="sub-branch-header">→ 手帳あり、または通院中</div>
+              <div class="branch-script">「ありがとうございます。でしたら受給者証の申請に進める可能性があります。申請のサポートもこちらでできますので、ご安心ください。」</div>
+              <button class="jump-btn primary" onclick="jumpTo('sec3')">セクション３へ</button>
+            </div>
+
+            <div class="nested-branch" style="margin-top:12px;">
+              <div class="sub-branch-header">→ 何も該当しない</div>
+              <div class="branch-script">「そうですか。ただ、受給者証の取得に向けたサポートも私どもで対応できますので、ご安心ください。例えば、どの病院や診療科に相談すればよいかのご案内や、市区町村の窓口への同行支援なども行っております。まずは一歩踏み出していただければ、あとはこちらで一緒に動くことができますよ。
+
+少し聞いてもよいですか？現在、体や心の面で何かお困りのことや、日常生活でしんどいなと感じていることはありますか？」</div>
+
+              <div class="nested-branch">
+                <div class="sub-branch-header">→ 困りごとが出てきた場合</div>
+                <div class="branch-script">「なるほど、そういった状況があるんですね。それでしたら受給者証の取得を目指せる可能性は十分あると思います。一緒に進めていきましょう。」</div>
+                <button class="jump-btn primary" onclick="jumpTo('sec3')">セクション３へ</button>
+              </div>
+
+              <div class="nested-branch" style="margin-top:8px;">
+                <div class="sub-branch-header">→ 特に何もない・あてはまらないと感じている場合</div>
+                <div class="branch-script">「そうですか。ただ、ご自身では気づきにくいこともありますので、一度お住まいの市区町村の福祉窓口や、かかりつけの病院の先生に相談してみるだけでも全然違います。もし窓口でどう話せばいいかわからないといった場合も、こちらでアドバイスできますので、気軽にまたご連絡いただければと思います。
+
+今日すぐに決めなくても大丈夫ですよ。またいつでもご連絡ください。」</div>
+                <button class="jump-btn neutral" onclick="jumpTo('closing')">クロージングへ（折り返し保留）</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SEC 3 ========== -->
+    <div class="section-card" id="sec3">
+      <div class="section-header">
+        <span class="section-badge">SEC 3</span>
+        <span class="section-title">居住エリアの確認</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「ありがとうございます。基本は完全在宅でのお仕事なんですが、月に1回だけ大阪市内の施設にご来所いただく必要がありまして。現在お住まいはどちらになりますか？」</div>
+
+        <div class="branch-block">
+          <div class="branch-header yes">✔ 大阪府内</div>
+          <div class="branch-body">
+            <div class="branch-script">「ありがとうございます。では問題なさそうですね。」</div>
+            <button class="jump-btn primary" onclick="jumpTo('sec4')">セクション４へ</button>
+          </div>
+        </div>
+
+        <div class="branch-block">
+          <div class="branch-header warn">△ 大阪近郊（兵庫・奈良・京都など）</div>
+          <div class="branch-body">
+            <div class="nested-branch">
+              <div class="sub-branch-header">→ 身体障がい者の場合（来所が難しい旨の申告あり）</div>
+              <div class="branch-script">「ありがとうございます。お身体の事情で月1回の来所が難しい場合、ご担当させていただく施設によっては、施設担当者の方からご訪問させていただく対応も可能かもしれませんので、一度施設担当者の方から折り返しのご連絡をさせていただきます。」</div>
+              <button class="jump-btn neutral" onclick="jumpTo('closing')">クロージングへ（施設から折り返し）</button>
+            </div>
+            <div class="nested-branch" style="margin-top:10px;">
+              <div class="sub-branch-header">→ 身体障がい以外・来所可能な場合</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="jump-btn primary" onclick="jumpTo('sec4')">セクション４へ</button>
+                <span class="end-tag">✕ 折り合わない場合は切電</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch-block">
+          <div class="branch-header no">✖ 明らかに遠方</div>
+          <div class="branch-body">
+            <div class="branch-script">「大変申し訳ございません、現在は大阪近郊の方を中心にご支援している状況でして、なかなか対応が難しい状況です。またご状況が変わりましたらぜひご連絡ください。」</div>
+            <span class="end-tag">✕ 切電</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SEC 4 ========== -->
+    <div class="section-card" id="sec4">
+      <div class="section-header">
+        <span class="section-badge">SEC 4</span>
+        <span class="section-title">細かい住所の確認</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「ありがとうございます。では詳しい住所を教えていただいてもよいでしょうか？」</div>
+        <div class="memo">📝 郵便番号 → 市区町村 → 番地 → 号室 の順に確認・復唱</div>
+        <div class="script-box" style="margin-top:12px;">「〇〇市〇〇町〇〇番地〇〇号室、でお間違いないでしょうか？」</div>
+        <button class="jump-btn primary" onclick="jumpTo('sec5')">セクション５へ</button>
+      </div>
+    </div>
+
+    <!-- ========== SEC 5 ========== -->
+    <div class="section-card" id="sec5">
+      <div class="section-header">
+        <span class="section-badge">SEC 5</span>
+        <span class="section-title">住民票住所の確認</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「今おっしゃっていただいた住所は、住民票のご住所と同じでしょうか？」</div>
+
+        <div class="branch-block">
+          <div class="branch-header yes">✔ 同じ</div>
+          <div class="branch-body">
+            <div class="branch-script">「ありがとうございます。」</div>
+            <button class="jump-btn primary" onclick="jumpTo('sec6')">セクション６へ</button>
+          </div>
+        </div>
+
+        <div class="branch-block">
+          <div class="branch-header warn">△ 違う</div>
+          <div class="branch-body">
+            <div class="branch-script">「かしこまりました。必要に応じて住民票のご住所も確認させていただく場合がございます。」</div>
+            <button class="jump-btn primary" onclick="jumpTo('sec6')">セクション６へ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SEC 6 ========== -->
+    <div class="section-card" id="sec6">
+      <div class="section-header">
+        <span class="section-badge">SEC 6</span>
+        <span class="section-title">生年月日の確認</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「生年月日を教えていただいてもよいでしょうか？」</div>
+
+        <div class="branch-block">
+          <div class="branch-header yes">✔ 65歳未満</div>
+          <div class="branch-body">
+            <div class="branch-script">「ありがとうございます。」</div>
+            <button class="jump-btn success" onclick="jumpTo('closing')">クロージングへ</button>
+          </div>
+        </div>
+
+        <div class="branch-block">
+          <div class="branch-header no">✖ 65歳以上</div>
+          <div class="branch-body">
+            <div class="branch-script">「ありがとうございます。もしかすると自治体さんによっては介護保険など別のサービスが優先される可能性がございます。一度担当させていただく予定の施設の方から具体的なご相談の連絡をさせていただいても構いませんでしょうか。」</div>
+            <button class="jump-btn neutral" onclick="jumpTo('closing')">クロージングへ（施設から連絡）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CLOSING ========== -->
+    <div class="section-card" id="closing">
+      <div class="section-header">
+        <span class="section-badge">END</span>
+        <span class="section-title">クロージング</span>
+      </div>
+      <div class="section-body">
+        <div class="script-box">「ありがとうございます。本日いただいた内容をもとに、担当させていただく施設から改めてご連絡させていただきます。詳しいサービスの説明や今後の流れについてお話しさせていただきますね。
+
+明日以降でご連絡させていただく予定ですが、ご都合の悪いお時間帯はございますか？」</div>
+        <div class="memo">📝 時間帯確認・メモ</div>
+        <div class="script-box" style="margin-top:12px;">「かしこまりました。私、〇〇と申します。もし何かご不明な点があればこちらにお電話いただいても結構ですので。本日はお問い合わせいただきありがとうございました。よろしくお願いいたします。」</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function jumpTo(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.style.outline = '2px solid #2563eb';
+      setTimeout(() => { el.style.outline = ''; }, 1200);
+    }
+  }
+
+  // Sidebar active state on scroll
+  const sections = ['opening','sec0','sec1','sec2','sec3','sec4','sec5','sec6','closing'];
+  const sidebarItems = document.querySelectorAll('.sidebar-item');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 80) current = id;
+    });
+    sidebarItems.forEach((item, i) => {
+      item.classList.toggle('active', sections[i] === current);
+    });
+  });
+</script>
+
+</body>
+</html>
